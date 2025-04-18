@@ -1,0 +1,12 @@
+Backtest Summary Statistics:
+==================================================
+Cagr: -4.98%
+Sharpe Ratio: 0.19
+Sortino Ratio: 0.18
+Max Drawdown: -76.94%
+Win Rate: 78.47%
+Avg Win: 1.42%
+Avg Loss: -0.21%
+Total Trades: 144.00
+Total Return: -22.52%
+Annual Volatility: 0.46
