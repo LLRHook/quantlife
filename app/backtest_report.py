@@ -245,12 +245,19 @@ class BacktestReport:
             # Generate trade log
             self.generate_trade_log(trades)
             
-            history = _ReportHistory(portfolio_history)
-            metrics = self._calculate_metrics(history, trades)
-            self._plot_performance(history, metrics)
-            
-            # Generate summary report
+            # Reuse the reductions only when both public hooks are unchanged.
+            # An extension may replace either hook or mutate the frame between calls.
+            if (getattr(self.calculate_performance_metrics, "__func__", None)
+                    is BacktestReport.calculate_performance_metrics
+                    and getattr(self.plot_performance, "__func__", None)
+                    is BacktestReport.plot_performance):
+                history = _ReportHistory(portfolio_history)
+                metrics = self._calculate_metrics(history, trades)
+                self._plot_performance(history, metrics)
+            else:
+                metrics = self.calculate_performance_metrics(portfolio_history, trades)
+                self.plot_performance(portfolio_history, metrics)
             self.generate_summary_report(metrics)
             
         except Exception as e:
-            logger.error(f"Error generating complete report: {e}") 
+            logger.error(f"Error generating complete report: {e}")

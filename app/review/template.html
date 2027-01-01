@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Trade log review · QuantLife</title>
+  <style>/* css */</style>
+</head>
+<body>
+  <header>
+    <div class="mast">
+      <div class="brand"><svg width="31" height="31" viewBox="0 0 31 31" aria-hidden="true">
+        <path d="M2 8h12v20H2zM17 2h12v21H17z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M6 14h4m-4 5h4M21 9h4m-4 5h4" stroke="currentColor" stroke-width="2.5"/>
+      </svg> QuantLife</div>
+      <span>Offline report</span>
+    </div>
+    <h1>Trade log review</h1>
+    <div id="sources"></div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+  </header>
+  <main>
+    <noscript>Open this local file with JavaScript enabled to inspect the comparison.</noscript>
+    <div id="tabs" role="group" aria-label="Filter results"></div>
+    <div class="actions">
+      <label class="search"><span>Search</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Symbol or date" id="query"></label>
+      <button id="download">Save results</button>
+      <button id="print">Print page</button>
+    </div>
+    <div class="layout">
+      <section aria-labelledby="records">
+        <div class="bar"><h2 id="records">Records</h2><span id="count" role="status"></span></div>
+        <div id="list"></div>
+        <div class="pager">
+          <button id="prev">Previous</button>
+          <span id="page"></span>
+          <button id="next">Next</button>
+        </div>
+      </section>
+      <section id="details" aria-labelledby="focus" aria-live="polite"></section>
+    </div>
+    <p class="print-only" id="printHeading"></p>
+    <div id="printRows" class="print-only"></div>
+    <details>
+      <summary>How are rows matched?</summary>
+      <p>Keys use the case-sensitive symbol and entry timestamp. Dates start at midnight. Times with offsets are converted to UTC. Times without offsets stay local and never match a UTC timestamp.</p>
+      <p>Within a repeated key we match identical values first. A single remaining record on each side can be compared. When several matches are possible, every affected record is marked ambiguous. Unpaired buys or sells stay separate.</p>
+      <p id="scope"></p>
+      <p>Source numbers start at 1. A CSV header counts as the first row. A pair from a history file shows both original row numbers. A matched row can still have a quantity or time warning.</p>
+      <p>Save results exports all filtered rows as JSON. Print page includes up to ten rows. This report contains the compared records. Keep it private.</p>
+    </details>
+  </main>
+  <script id="data" type="application/json">__DATA__</script>
+  <script>/* view */</script>
+</body>
+</html>

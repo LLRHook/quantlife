@@ -1,0 +1,101 @@
+{
+  "format": "longinvest/history-v1",
+  "records": 16,
+  "pairs": [
+    {
+      "symbol": "WREN",
+      "buyRow": 2,
+      "sellRow": 7,
+      "entered": "2023-01-04T00:00:00",
+      "exited": "2023-05-02T00:00:00",
+      "entryPrice": "10",
+      "exitPrice": "13",
+      "entryQuantity": "10",
+      "exitQuantity": "10"
+    },
+    {
+      "symbol": "INK",
+      "buyRow": 3,
+      "sellRow": 8,
+      "entered": "2023-01-04T00:00:00",
+      "exited": "2023-06-15T00:00:00",
+      "entryPrice": "20",
+      "exitPrice": "19",
+      "entryQuantity": "4",
+      "exitQuantity": "4"
+    },
+    {
+      "symbol": "MOSS",
+      "buyRow": 4,
+      "sellRow": 9,
+      "entered": "2023-01-05T00:00:00",
+      "exited": "2023-07-05T00:00:00",
+      "entryPrice": "12",
+      "exitPrice": "11",
+      "entryQuantity": "8",
+      "exitQuantity": "5"
+    },
+    {
+      "symbol": "GLOW",
+      "buyRow": 5,
+      "sellRow": 10,
+      "entered": "2023-01-06T00:00:00",
+      "exited": "2023-09-15T00:00:00",
+      "entryPrice": "17",
+      "exitPrice": "20",
+      "entryQuantity": "4",
+      "exitQuantity": "4"
+    },
+    {
+      "symbol": "SODA",
+      "buyRow": 11,
+      "sellRow": 12,
+      "entered": "2023-09-16T00:00:00",
+      "exited": "2023-09-25T00:00:00",
+      "entryPrice": "4",
+      "exitPrice": "4",
+      "entryQuantity": "11",
+      "exitQuantity": "11"
+    },
+    {
+      "symbol": "MAP",
+      "buyRow": 13,
+      "sellRow": 14,
+      "entered": "2023-10-01T00:00:00",
+      "exited": "2023-10-05T00:00:00",
+      "entryPrice": "1",
+      "exitPrice": "2",
+      "entryQuantity": "10",
+      "exitQuantity": "10"
+    },
+    {
+      "symbol": "LENS",
+      "buyRow": 15,
+      "sellRow": 16,
+      "entered": "2023-11-10T00:00:00",
+      "exited": "2023-11-24T00:00:00",
+      "entryPrice": "4.125",
+      "exitPrice": "4.875",
+      "entryQuantity": "3",
+      "exitQuantity": "3"
+    }
+  ],
+  "unmatched": [
+    {
+      "row": 1,
+      "symbol": "PAPER",
+      "side": "sell",
+      "time": "2023-01-03T00:00:00",
+      "price": "8",
+      "quantity": "2"
+    },
+    {
+      "row": 6,
+      "symbol": "TALE",
+      "side": "buy",
+      "time": "2023-02-01T00:00:00",
+      "price": "18",
+      "quantity": "6"
+    }
+  ]
+}
