@@ -6,6 +6,7 @@ from pathlib import Path
 import logging
 from typing import Dict, List, Optional
 from dataclasses import dataclass
+from functools import cached_property
 
 from app.strategy import Position
 
@@ -22,6 +23,21 @@ class TradeLog:
     shares: int
     pnl: float
     hold_days: int
+
+
+@dataclass
+class _ReportHistory:
+    """Share calculations within one report, even when the frame is reused later."""
+    frame: pd.DataFrame
+
+    @cached_property
+    def peak(self) -> pd.Series:
+        return self.frame['Equity Value'].expanding().max()
+
+    @cached_property
+    def drawdown(self) -> pd.Series:
+        return (self.frame['Equity Value'] - self.peak) / self.peak
+
 
 class BacktestReport:
     def __init__(self, output_dir: str = "backtest_results"):
@@ -53,20 +69,16 @@ class BacktestReport:
             logger.warning("No trades to log")
             return None
             
-        trade_data = []
-        for trade in trades:
-            trade_data.append({
-                'Symbol': trade.symbol,
-                'Entry Date': trade.entry_date,
-                'Exit Date': trade.exit_date,
-                'Entry Price': trade.entry_price,
-                'Exit Price': trade.exit_price,
-                'Shares': trade.shares,
-                'P&L': trade.pnl,
-                'Hold Days': trade.hold_days
-            })
-            
-        trade_df = pd.DataFrame(trade_data)
+        rows = (
+            (t.symbol, t.entry_date, t.exit_date, t.entry_price, t.exit_price,
+             t.shares, t.pnl, t.hold_days)
+            for t in trades
+        )
+        trade_df = pd.DataFrame.from_records(
+            rows,
+            columns=['Symbol', 'Entry Date', 'Exit Date', 'Entry Price',
+                     'Exit Price', 'Shares', 'P&L', 'Hold Days'],
+        )
         file_path = self.output_dir / "trade_log.csv"
         trade_df.to_csv(file_path, index=False)
         logger.info(f"Trade log saved to {file_path}")
@@ -74,6 +86,10 @@ class BacktestReport:
 
     def calculate_performance_metrics(self, portfolio_history: pd.DataFrame, trades: List[TradeLog]) -> Dict[str, float]:
         """Calculate performance metrics from portfolio history and trades."""
+        return self._calculate_metrics(_ReportHistory(portfolio_history), trades)
+
+    def _calculate_metrics(self, history: _ReportHistory, trades: List[TradeLog]) -> Dict[str, float]:
+        portfolio_history = history.frame
         if portfolio_history.empty or not trades:
             logger.warning("Empty portfolio history or trades list")
             return {}
@@ -97,24 +113,25 @@ class BacktestReport:
             risk_free_rate = 0.02  # Assuming 2% risk-free rate
             excess_returns = daily_returns - risk_free_rate / 252
             
-            annual_volatility = daily_returns.std() * np.sqrt(252)
-            sharpe_ratio = np.sqrt(252) * excess_returns.mean() / daily_returns.std() if daily_returns.std() != 0 else 0
-            
+            daily_std = daily_returns.std()
+            mean_excess = excess_returns.mean()
+            annual_volatility = daily_std * np.sqrt(252)
+            sharpe_ratio = np.sqrt(252) * mean_excess / daily_std if daily_std != 0 else 0
+
             downside_returns = daily_returns[daily_returns < 0]
-            sortino_ratio = np.sqrt(252) * excess_returns.mean() / downside_returns.std() if len(downside_returns) > 0 else 0
-            
-            # Maximum drawdown
-            rolling_max = portfolio_history['Equity Value'].expanding().max()
-            drawdowns = (portfolio_history['Equity Value'] - rolling_max) / rolling_max
-            max_drawdown = drawdowns.min()
-            
-            # Trade statistics
-            profitable_trades = len([t for t in trades if t.pnl > 0])
-            win_rate = profitable_trades / len(trades) if trades else 0
-            
-            gains = [t.pnl for t in trades if t.pnl > 0]
-            losses = [t.pnl for t in trades if t.pnl < 0]
-            
+            sortino_ratio = np.sqrt(252) * mean_excess / downside_returns.std() if len(downside_returns) > 0 else 0
+            max_drawdown = history.drawdown.min()
+
+            # Keep input order and NumPy's reduction for each group.
+            gains, losses = [], []
+            for trade in trades:
+                pnl = trade.pnl
+                if pnl > 0:
+                    gains.append(pnl)
+                elif pnl < 0:
+                    losses.append(pnl)
+
+            win_rate = len(gains) / len(trades)
             avg_win = np.mean(gains) / start_value if gains else 0
             avg_loss = np.mean(losses) / start_value if losses else 0
             
@@ -137,6 +154,10 @@ class BacktestReport:
 
     def plot_performance(self, portfolio_history: pd.DataFrame, metrics: Dict[str, float]) -> None:
         """Generate performance plots including equity curve and drawdown."""
+        self._plot_performance(_ReportHistory(portfolio_history), metrics)
+
+    def _plot_performance(self, history: _ReportHistory, metrics: Dict[str, float]) -> None:
+        portfolio_history = history.frame
         if portfolio_history.empty:
             logger.warning("Empty portfolio history, skipping plot generation")
             return
@@ -166,10 +187,10 @@ class BacktestReport:
                         verticalalignment='top', bbox=dict(boxstyle='round', facecolor='white', alpha=0.8))
             ax1.legend()
             
-            # Calculate and plot drawdown
-            portfolio_history['Peak'] = portfolio_history['Equity Value'].expanding().max()
-            portfolio_history['Drawdown'] = (portfolio_history['Equity Value'] - portfolio_history['Peak']) / portfolio_history['Peak'] * 100
-            
+            # Metrics use fractional drawdown, the chart uses percentages.
+            portfolio_history['Peak'] = history.peak
+            portfolio_history['Drawdown'] = history.drawdown * 100
+
             ax2.fill_between(portfolio_history.index, portfolio_history['Drawdown'], 0, color='red', alpha=0.3)
             ax2.set_title('Portfolio Drawdown')
             ax2.set_xlabel('Date')
@@ -224,11 +245,9 @@ class BacktestReport:
             # Generate trade log
             self.generate_trade_log(trades)
             
-            # Calculate metrics
-            metrics = self.calculate_performance_metrics(portfolio_history, trades)
-            
-            # Generate performance plots
-            self.plot_performance(portfolio_history, metrics)
+            history = _ReportHistory(portfolio_history)
+            metrics = self._calculate_metrics(history, trades)
+            self._plot_performance(history, metrics)
             
             # Generate summary report
             self.generate_summary_report(metrics)
